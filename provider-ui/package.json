@@ -8,6 +8,7 @@
     "build": "npm run clean && next build",
     "start": "NODE_ENV=production node server.js",
     "lint": "eslint . --cache",
+    "test": "node --test \"__tests__/*.test.mjs\"",
     "lint:fix": "eslint . --cache --fix",
     "clean": "node -e \"const fs=require('fs'); for (const p of ['.next','out']) fs.rmSync(p,{recursive:true,force:true})\""
   },
