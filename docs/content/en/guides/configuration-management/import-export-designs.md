@@ -46,8 +46,8 @@ mesheryctl | fa fa-terminal
 mesheryctl design import -f <path-or-URL> [-n <design-name>]
 ```
 
-- `-f` is a local path or a direct URL to the file.
-- `-n` names the design. Without it, `mesheryctl` uses the file name.
+- `-f` is a local path or a direct `http`/`https` URL (case-insensitive) with a host name. Paths without `://` and Windows drive paths are treated as local files.
+- `-n` names the design (leading and trailing whitespace is trimmed, and blank values are rejected when passed). Without it, `mesheryctl` uses the file name, which must be present in a URL's path.
 - `-s` / `--source-type` is deprecated and ignored because Meshery Server detects the format automatically.
 
 URL import restrictions and limits are documented in
@@ -60,7 +60,28 @@ mesheryctl design import -f ./app-deployment.yaml -n my-app
 ```
 
 `mesheryctl` prints the new design's name and an ID shortened to eight characters.
-Run `mesheryctl design list` to find the full design ID.
+To inspect the imported design by name, save the API response as JSON:
+
+```bash
+mesheryctl design view my-app -o json > my-app.json
+```
+
+The `patternFile` field in `my-app.json` holds the design as a YAML string.
+
+`mesheryctl` checks ID prefixes before names. If the name matches an ID prefix
+or several designs share the name, run `mesheryctl design list` and use the
+full design ID in place of `my-app` to avoid ambiguity or a selection prompt.
+
+The counts go to standard error, so they stay in the terminal and out of the
+JSON file. For a single Deployment with no relationships, the terminal shows:
+
+```text
+Components: 1, Relationships: 0
+```
+
+If the saved design omits both `components` and `relationships`, the command
+prints no summary. If it omits just one, that count reads `not provided`.
+
 {{< /tabs >}}
 
 ### Disabled resources in a Helm chart
@@ -257,7 +278,7 @@ mesheryctl design export <design-name-or-ID> [--type <type>] [-o <directory>]
 
 - `--type` is one of:
     - `current` (default): the design as Meshery stores it now.
-    - `original`: the file you originally imported, such as a Helm chart, a manifest, or an OCI image archive.
+    - `original`: the file you originally imported, such as a Helm chart, a manifest, or an OCI image archive. A design you created in Meshery has no imported file, so you get the Meshery design YAML instead.
     - `oci`: the design as an OCI image.
 - `-o` is the directory to save the file in. The default is the current directory.
 
